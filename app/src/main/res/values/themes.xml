@@ -55,5 +55,13 @@
         <item name="android:windowIsTranslucent">true</item>
     </style>
 
-    <style name="Theme.XmrLab.Immersive" parent="Theme.XmrLab" />
+    <style name="Theme.XmrLab.Immersive" parent="Theme.XmrLab">
+        <!-- True edge-to-edge: bars stay visible (not hidden/immersive) but
+             transparent, so the dark MUX background shows straight through
+             instead of a solid status/nav bar block. -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
 </resources>

@@ -9,7 +9,6 @@ import android.view.ViewGroup;
 import androidx.core.view.WindowCompat;
 import com.airbnb.lottie.LottieAnimationView;
 import android.widget.LinearLayout;
-import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.annotation.NonNull;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
@@ -91,7 +90,6 @@ public class AppIntroActivity extends FragmentActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_app_intro);
         WindowCompat.setDecorFitsSystemWindows(getWindow(),false);
-        hideSystemBars();
 
         mPager = findViewById(R.id.view_pager);
         background = findViewById(R.id.intro_background);
@@ -100,6 +98,7 @@ public class AppIntroActivity extends FragmentActivity {
         bottomBar = findViewById(R.id.intro_bottom_bar);
         wordmark = findViewById(R.id.intro_wordmark);
 
+        applyEdgeToEdgeInsets();
         setUpSwipes();
 
         if (isMigration()) pages.remove(Page.WELCOME);
@@ -147,13 +146,6 @@ public class AppIntroActivity extends FragmentActivity {
         mPager.post(() -> bindChrome(mPager.getCurrentItem()));
     }
 
-    @Override
-    public void onWindowFocusChanged(boolean hasFocus) {
-        super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) {
-            hideSystemBars();
-        }
-    }
 
     private final java.util.Map<Fragment, java.util.List<LottieAnimationView>> pausedAnimations =
             new java.util.WeakHashMap<>();
@@ -206,13 +198,33 @@ public class AppIntroActivity extends FragmentActivity {
     }
 
 
-    private void hideSystemBars() {
-        WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-        controller.hide(WindowInsetsCompat.Type.systemBars());
-        controller.setSystemBarsBehavior(
-            WindowInsetsControllerCompat
-            .BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        );
+    /**
+     * True edge-to-edge: status/nav bars stay visible (transparent, via
+     * Theme.XmrLab.Immersive) and content draws behind them, but the
+     * wordmark and bottom action bar get pushed clear of the bars by their
+     * actual inset size instead of a fixed guess, so nothing sits under the
+     * status bar / gesture nav area on any device.
+     */
+    private void applyEdgeToEdgeInsets() {
+        final int wordmarkBaseTopMargin = ((ViewGroup.MarginLayoutParams) wordmark.getLayoutParams()).topMargin;
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(wordmark, (v, insets) -> {
+            int top = insets.getInsets(WindowInsetsCompat.Type.systemBars()).top;
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+            lp.topMargin = wordmarkBaseTopMargin + top;
+            v.setLayoutParams(lp);
+            return insets;
+        });
+
+        final int bottomBarBasePaddingBottom = bottomBar.getPaddingBottom();
+        final int bottomBarPaddingLeft = bottomBar.getPaddingLeft();
+        final int bottomBarPaddingTop = bottomBar.getPaddingTop();
+        final int bottomBarPaddingRight = bottomBar.getPaddingRight();
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(bottomBar, (v, insets) -> {
+            int bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
+            v.setPadding(bottomBarPaddingLeft, bottomBarPaddingTop, bottomBarPaddingRight,
+                    bottomBarBasePaddingBottom + bottom);
+            return insets;
+        });
     }
 
     private void setUpSwipes() {
