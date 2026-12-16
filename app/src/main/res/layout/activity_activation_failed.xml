@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/muxBg"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true"
+    tools:context=".activation.ActivationFailedActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="28dp">
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/failed_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textColor="?attr/muxText"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            tools:text="Waiting for approval" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/failed_message"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:textColor="?attr/muxDim"
+            android:textSize="14sp"
+            tools:text="Your device is registered and waiting for an admin to approve it." />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/failed_device_id"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:fontFamily="monospace"
+            android:gravity="center"
+            android:textColor="?attr/muxBorder"
+            android:textSize="12sp"
+            tools:text="Device ID: abcdef0123456789" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/failed_open_website_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/gate_failed_open_website" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/failed_retry_button"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/gate_failed_retry" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/failed_sign_out_button"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/gate_failed_sign_out" />
+    </LinearLayout>
+</ScrollView>
