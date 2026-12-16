@@ -1,5 +1,38 @@
 <resources>
     <string name="app_name">XMR Lab</string>
+
+    <!-- Device activation gate (ActivationGateActivity / ActivationFailedActivity) -->
+    <string name="gate_title">Activate this device</string>
+    <string name="gate_subtitle">Sign in with the XMR Lab account this device is registered to.</string>
+    <string name="gate_or">OR</string>
+    <string name="gate_sign_in_google">Sign in with Google</string>
+    <string name="gate_xmrid_hint">XMR ID (e.g. XMR-1234567)</string>
+    <string name="gate_password_hint">Password</string>
+    <string name="gate_sign_in_xmrid">Sign in with XMR ID</string>
+    <string name="gate_no_xmrid_yet">Don\'t have an XMR ID? Create one on the website</string>
+    <string name="gate_loading_restoring">Signing you back in…</string>
+    <string name="gate_loading_signing_in">Signing in…</string>
+    <string name="gate_loading_checking_device">Checking this device…</string>
+    <string name="gate_error_fill_both_fields">Enter your XMR ID and password</string>
+    <string name="gate_error_google_no_token">Google sign-in did not return a token. Try again.</string>
+    <string name="gate_error_generic">Something went wrong. Check your connection and try again.</string>
+    <string name="gate_error_enter_code">Enter the 6-digit code</string>
+    <string name="gate_2fa_title">Two-factor verification</string>
+    <string name="gate_2fa_subtitle">Enter the code from your authenticator app, or a backup code.</string>
+    <string name="gate_2fa_code_hint">Authenticator or backup code</string>
+    <string name="gate_2fa_verify">Verify</string>
+    <string name="gate_2fa_back">Back</string>
+
+    <string name="gate_failed_not_registered_title">Device not registered</string>
+    <string name="gate_failed_not_registered_message">This device isn\'t linked to your account yet. Add it from the website\'s My Devices page, then come back here.</string>
+    <string name="gate_failed_pending_title">Waiting for approval</string>
+    <string name="gate_failed_pending_message">This device is registered and waiting for an admin to approve it. This usually happens after payment is confirmed.</string>
+    <string name="gate_failed_rejected_title">Device not approved</string>
+    <string name="gate_failed_rejected_message">This device\'s activation request was rejected. Contact support from the website if you think this is a mistake.</string>
+    <string name="gate_failed_device_id_format">Device ID: %1$s</string>
+    <string name="gate_failed_open_website">Open My Devices on the website</string>
+    <string name="gate_failed_retry">Check again</string>
+    <string name="gate_failed_sign_out">Sign out</string>
     <string name="install">Install</string>
     <string name="local_scan">Scanning the local network — this can take a while</string>
     <string name="no_results">No results found</string>

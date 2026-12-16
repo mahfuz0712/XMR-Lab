@@ -101,3 +101,50 @@ The build is `arm64-v8a` only and targets Android API 24 or newer. Engine
 availability is device-dependent: the chroot engine requires a rooted device, UML
 requires kernel/runtime support, and the rootless VM (QEMU) works on stock devices
 with its own CPU/RAM overhead.
+
+## Device activation gate
+
+`ActivationGateActivity` (package `com.xmrlab.android.activation`) is the app's
+launcher activity — `MainActivity` is no longer exported and is only ever reached
+through it. This is what makes the app unusable on a device until that device has
+been registered to an XMR Lab account and approved by an admin, matching the
+backend in `mahfuz0712/xmrLabLandingPage` (`backend/README.md`, "Authentication
+model" section, has the full access/refresh token + 2FA design this mirrors).
+
+Flow: `ActivationGateActivity` → sign in (Google or XMR ID) → 2FA code if the
+account has it enabled → `ActivationApi.checkActivation()` → either `MainActivity`
+or `ActivationFailedActivity` (not registered / pending / rejected).
+
+Files:
+- `ActivationConfig.java` — backend base URL and the Google OAuth Web client ID
+  (must match the backend's `GOOGLE_WEB_CLIENT_ID` / the website's
+  `VITE_GOOGLE_CLIENT_ID` — replace the placeholder before this screen will work).
+- `DeviceIdentity.java` — reads `Settings.Secure.ANDROID_ID` as the device key
+  (not IMEI/serial — most of these are WiFi-only tablets with no IMEI, and
+  `Build.getSerial()` is blocked without a privileged permission since Android 10).
+- `ActivationApi.java` — REST client for `/api/auth/google`, `/api/auth/xmrid/login`,
+  `/api/auth/2fa/verify-login`, `/api/auth/refresh`, and `/api/activation/check`.
+- `ActivationSession.java` — the short-lived access token, kept in memory only
+  (never written to disk), the same rule the website's frontend follows.
+- `ActivationStore.java` — the long-lived refresh token, persisted in
+  `EncryptedSharedPreferences` and resent as a JSON body field on every
+  `/api/auth/refresh` call (this app has no cookie jar, so it can't use the
+  website's httpOnly-cookie delivery for the refresh token).
+- `ActivationGateActivity.java` / `activity_activation_gate.xml` — sign-in UI
+  (Google button, XMR ID + password form, inline 2FA code step).
+- `ActivationFailedActivity.java` / `activity_activation_failed.xml` — the
+  not-registered / pending / rejected screens, with a button back to the
+  website's My Devices page and a "sign out" button that clears the stored
+  session and returns to the gate.
+
+Known, deliberate limitation: **creating a new XMR ID account is website-only.**
+This app only *signs in* with an XMR ID that already exists — the "Don't have an
+XMR ID yet?" link on the gate screen just opens the website's `/signup` page in
+the browser rather than re-implementing that long form (name, email, password,
+phone, recovery phone/email, home address, country, billing address, then an
+emailed OTP) natively. Revisit this if users ask for in-app signup.
+
+Google Sign-In, XMR ID login, and 2FA on this screen were not build-tested or
+installed on a device in the environment this was written in (no network access
+to run a Gradle build there) — review the code and build/install it yourself
+before relying on it; see the PR for what to double-check.
