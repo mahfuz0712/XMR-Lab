@@ -130,13 +130,9 @@ public final class ActivationApi {
         }
 
         JSONObject body = post("/api/activation/check", accessToken, payload);
-        try {
-            boolean authorized = body.optBoolean("authorized", false);
-            String reason = body.optString("reason", "not_registered");
-            return new ActivationResult(authorized, reason);
-        } catch (JSONException e) {
-            throw new IOException("Unexpected activation response", e);
-        }
+        boolean authorized = body.optBoolean("authorized", false);
+        String reason = body.optString("reason", "not_registered");
+        return new ActivationResult(authorized, reason);
     }
 
     private static LoginResult parseLoginResult(JSONObject body) throws IOException {
