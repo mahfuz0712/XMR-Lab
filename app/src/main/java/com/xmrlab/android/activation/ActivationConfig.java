@@ -27,7 +27,7 @@ public final class ActivationConfig {
      * SHA-1 fingerprint registered -- this client ID here does not).
      */
     public static final String GOOGLE_WEB_CLIENT_ID =
-            "REPLACE_WITH_YOUR_WEB_CLIENT_ID.apps.googleusercontent.com";
+            "732184984112-amlsd7oh8us2msf9jj2t9rthc6tfbd3e.apps.googleusercontent.com";
 
     /**
      * Name of the encrypted SharedPreferences file (see ActivationStore) that
