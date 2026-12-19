@@ -1,0 +1,11 @@
+{
+    "name": "XMR Lab",
+    "description": "XMR Lab is a research and development organization focused on privacy and security in the cryptocurrency space, particularly Monero (XMR). The lab conducts research on cryptographic protocols, privacy-enhancing technologies, and blockchain security. It aims to advance the understanding and implementation of privacy-preserving solutions in the digital currency ecosystem.",
+    "ageRating": "13+",
+    "category": "Cybersecurity",
+    "version": "1.0.0",
+    "author": "Mohammad Mahfuz Rahman",
+    "license": "MIT",
+    "containsAds": false
+
+}
