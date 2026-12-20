@@ -172,10 +172,19 @@ public final class ActivationApi {
             }
 
             if (!response.isSuccessful()) {
-                String error = json.optString("error", "HTTP " + response.code());
+                // nexus-backend's errorMiddleware responds {success:false, message, errors}.
+                // Fall back to older/other shapes ("error") and finally the HTTP status
+                // so this keeps working even against an endpoint that isn't wrapped.
+                String error = json.optString("message", json.optString("error", "HTTP " + response.code()));
                 throw new IOException(error);
             }
-            return json;
+
+            // nexus-backend's successResponse() wraps every success body as
+            // {success:true, data, message}. Unwrap "data" when present so every
+            // call site below can keep reading its fields directly off the root,
+            // same as before this backend started using that envelope.
+            JSONObject data = json.optJSONObject("data");
+            return data != null ? data : json;
         }
     }
 }
