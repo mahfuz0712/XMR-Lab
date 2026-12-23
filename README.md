@@ -58,7 +58,4 @@ XMR Lab is free software, licensed under the **GNU General Public License v3.0**
 *Settings → About → Open-source licenses* screen for the full list of bundled
 components and their licenses.
 
-## Build it yourself
 
-Most people should just install the APK above. If you want to build from source
-instead, see [`BUILDING.md`](BUILDING.md).
