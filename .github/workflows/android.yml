@@ -23,9 +23,31 @@ jobs:
   build:
     name: Build Android APK
     runs-on: ubuntu-24.04
+    outputs:
+      publish: ${{ steps.release.outputs.publish }}
+      version: ${{ steps.release.outputs.version }}
+    env:
+      BUILD_TYPE: ${{ inputs.build_type || 'debug' }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+
+      # A push to main with a version in metadata.json that has no tag yet is a new release.
+      - name: Check for a new version
+        id: release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          version=$(jq -er .version metadata.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Version must look like 1.2.3"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          status=0
+          git ls-remote --exit-code --tags origin "refs/tags/$version" > /dev/null || status=$?
+          case "$status" in
+            0) echo "Tag $version already exists: debug build only." ;;
+            2) echo "publish=true" >> "$GITHUB_OUTPUT"
+               echo "BUILD_TYPE=release" >> "$GITHUB_ENV" ;;
+            *) echo "::error::Could not read the repository tags."; exit 1 ;;
+          esac
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -49,39 +71,69 @@ jobs:
             "cmake;3.22.1"
           yes | sdkmanager --licenses
 
-      - name: Prepare optional release signing
-        if: github.event_name == 'workflow_dispatch' && inputs.build_type == 'release'
+      - name: Prepare release signing
+        if: env.BUILD_TYPE == 'release'
         env:
           KEYSTORE_BASE64: ${{ secrets.XMRLAB_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.XMRLAB_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.XMRLAB_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.XMRLAB_KEY_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
             echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/xmrlab-release.jks"
-            echo "XMRLAB_RELEASE_STORE_FILE=$RUNNER_TEMP/xmrlab-release.jks" >> "$GITHUB_ENV"
-            echo "XMRLAB_RELEASE_STORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
-            echo "XMRLAB_RELEASE_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
-            echo "XMRLAB_RELEASE_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+            {
+              echo "XMRLAB_RELEASE_STORE_FILE=$RUNNER_TEMP/xmrlab-release.jks"
+              echo "XMRLAB_RELEASE_STORE_PASSWORD=$KEYSTORE_PASSWORD"
+              echo "XMRLAB_RELEASE_KEY_ALIAS=$KEY_ALIAS"
+              echo "XMRLAB_RELEASE_KEY_PASSWORD=$KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+          elif [ "${{ steps.release.outputs.publish }}" = "true" ]; then
+            echo "::error::Signing secrets are missing; an unsigned APK is never published."
+            exit 1
           else
-            echo "No signing keystore configured; Gradle will produce an unsigned release APK."
+            echo "::warning::No signing keystore configured; Gradle will produce an unsigned release APK."
           fi
 
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
       - name: Build debug APK
-        if: github.event_name != 'workflow_dispatch' || inputs.build_type == 'debug'
+        if: env.BUILD_TYPE != 'release'
         run: ./gradlew --no-daemon --stacktrace assembleDebug
 
       - name: Build release APK
-        if: github.event_name == 'workflow_dispatch' && inputs.build_type == 'release'
+        if: env.BUILD_TYPE == 'release'
         run: ./gradlew --no-daemon --stacktrace assembleRelease
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: xmr-lab-${{ github.event_name == 'workflow_dispatch' && inputs.build_type || 'debug' }}-apk
+          name: xmr-lab-${{ env.BUILD_TYPE }}-apk
           path: app/build/outputs/apk/**/*.apk
           if-no-files-found: error
           retention-days: 14
+
+  publish:
+    name: Publish release
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency: release-${{ needs.build.outputs.version }}
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: xmr-lab-release-apk
+          path: apk
+
+      - name: Tag and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file="xmrLab-arm64-v8a-$VERSION.apk"
+          cp "$(find apk -name '*.apk' | head -n 1)" "$file"
+          gh release create "$VERSION" "$file" --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "XMR Lab Stable" --generate-notes

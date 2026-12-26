@@ -2,6 +2,12 @@ plugins {
     id 'com.android.application'
 }
 
+// The version comes only from metadata.json. Raise it there and push to main to release.
+def appVersion = new groovy.json.JsonSlurper().parseText(
+        providers.fileContents(rootProject.layout.projectDirectory.file('metadata.json')).asText.get()
+).version as String
+def (major, minor, patch) = appVersion.tokenize('.').collect { it.toInteger() }
+
 android {
     namespace 'com.xmrlab.android'
     compileSdk 37
@@ -11,8 +17,8 @@ android {
         applicationId "com.xmrlab.android"
         minSdk 24
         targetSdk 36
-        versionCode 2
-        versionName "1.0.1"
+        versionCode major * 10000 + minor * 100 + patch
+        versionName appVersion
 
         ndk {
             abiFilters 'arm64-v8a'
