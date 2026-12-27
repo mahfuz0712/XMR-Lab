@@ -137,3 +137,40 @@ jobs:
           cp "$(find apk -name '*.apk' | head -n 1)" "$file"
           gh release create "$VERSION" "$file" --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --title "XMR Lab Stable" --generate-notes
+
+      # The app reads the "app" entry of xmr_manifest.json on main to offer in-app updates.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: repo
+
+      - name: Point in-app update at this release
+        working-directory: repo
+        run: |
+          python3 - "../xmrLab-arm64-v8a-$VERSION.apk" <<'PY'
+          import hashlib, json, os, sys
+
+          apk, version = sys.argv[1], os.environ["VERSION"]
+          major, minor, patch = (int(n) for n in version.split("."))
+          data = open(apk, "rb").read()
+          with open("xmr_manifest.json") as f:
+              manifest = json.load(f)
+          manifest["app"] = {
+              "versionCode": major * 10000 + minor * 100 + patch,
+              "versionName": version,
+              "url": "https://github.com/%s/releases/download/%s/%s"
+                     % (os.environ["GITHUB_REPOSITORY"], version, os.path.basename(apk)),
+              "sha256": hashlib.sha256(data).hexdigest(),
+              "size": len(data),
+              "mandatory": False,
+              "changelog": "",
+          }
+          with open("xmr_manifest.json", "w") as f:
+              json.dump(manifest, f, indent=2)
+              f.write("\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Offer $VERSION as an in-app update" xmr_manifest.json
+          git pull --rebase
+          git push

@@ -3,9 +3,9 @@
     "description": "XMR Lab is an Android penetration testing tool for wireless auditing and security vulnerability testing.",
     "ageRating": "13+",
     "category": "Cybersecurity",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "author": "Mohammad Mahfuz Rahman",
-    "license": "MIT",
+    "license": "GPL-3.0",
     "containsAds": false
 
 }
