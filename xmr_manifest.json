@@ -50,5 +50,14 @@
       "actionbutton2url": ""
     }
   ],
-  "notifications": []
+  "notifications": [],
+  "app": {
+    "versionCode": 10002,
+    "versionName": "1.0.2",
+    "url": "https://github.com/mahfuz0712/XMR-Lab/releases/download/1.0.2/xmrLab-arm64-v8a-1.0.2.apk",
+    "sha256": "b51f5cef9d7bedb380b18c910b74372d3bd371f31828e59ee1f2cb85c1f08392",
+    "size": 96112596,
+    "mandatory": false,
+    "changelog": ""
+  }
 }
