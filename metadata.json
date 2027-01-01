@@ -6,6 +6,8 @@
     "version": "1.0.2",
     "author": "Mohammad Mahfuz Rahman",
     "license": "GPL-3.0",
-    "containsAds": false
+    "containsAds": false,
+    "isPaid": false,
+    "packageName": "com.xmrlab.android"
 
 }
